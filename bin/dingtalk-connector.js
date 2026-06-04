@@ -124,8 +124,16 @@ async function deviceAuthFlow() {
 }
 
 // ── config helpers ─────────────────────────────────────────────
+function getStateDir() {
+  if ((_env.OPENCLAW_STATE_DIR || '').trim()) return _env.OPENCLAW_STATE_DIR.trim();
+  const profile = (_env.OPENCLAW_PROFILE || '').trim();
+  if (profile) return join(homedir(), '.openclaw-' + profile);
+  return join(homedir(), '.openclaw');
+}
+
 function getConfigPath() {
-  return join(homedir(), '.openclaw', 'openclaw.json');
+  if ((_env.OPENCLAW_CONFIG_PATH || '').trim()) return _env.OPENCLAW_CONFIG_PATH.trim();
+  return join(getStateDir(), 'openclaw.json');
 }
 
 function readConfig() {
@@ -137,7 +145,7 @@ function readConfig() {
 }
 
 function writeConfig(cfg) {
-  const dir = join(homedir(), '.openclaw');
+  const dir = getStateDir();
   mkdirSync(dir, { recursive: true });
   writeFileSync(getConfigPath(), JSON.stringify(cfg, null, 2) + '\n', 'utf-8');
 }
@@ -147,7 +155,7 @@ function writeConfig(cfg) {
 // (NOT in openclaw.json, which would cause "Unrecognized key" validation errors).
 // On re-run after manual plugin install, staged credentials are applied automatically.
 function getStagingPath() {
-  return join(homedir(), '.openclaw', '.dingtalk-staging.json');
+  return join(getStateDir(), '.dingtalk-staging.json');
 }
 
 function readStaging() {
@@ -159,7 +167,7 @@ function readStaging() {
 }
 
 function writeStaging(clientId, clientSecret) {
-  const dir = join(homedir(), '.openclaw');
+  const dir = getStateDir();
   mkdirSync(dir, { recursive: true });
   writeFileSync(getStagingPath(), JSON.stringify({ clientId, clientSecret }, null, 2) + '\n', 'utf-8');
 }
@@ -275,7 +283,7 @@ function installPlugin() {
   console.log('\n' + cyan(`📦 Installing ${spec}...`) + '\n');
 
   // Remove existing plugin to avoid "plugin already exists" error
-  const existingDir = join(homedir(), '.openclaw', 'extensions', CHANNEL_ID);
+  const existingDir = join(getStateDir(), 'extensions', CHANNEL_ID);
   if (existsSync(existingDir)) {
     console.log(dim(`  Removing previous installation: ${existingDir}`));
     rmSync(existingDir, { recursive: true, force: true });
