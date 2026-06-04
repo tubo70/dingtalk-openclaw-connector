@@ -7,6 +7,14 @@ import * as os from "node:os";
 import * as path from "node:path";
 import type { ClawdbotConfig } from "openclaw/plugin-sdk";
 
+function getStateDir(): string {
+  const env = process.env;
+  if ((env.OPENCLAW_STATE_DIR || '').trim()) return env.OPENCLAW_STATE_DIR!.trim();
+  const profile = (env.OPENCLAW_PROFILE || '').trim();
+  if (profile) return path.join(os.homedir(), '.openclaw-' + profile);
+  return path.join(os.homedir(), '.openclaw');
+}
+
 /**
  * 解析 Agent 工作空间路径
  * 
@@ -55,9 +63,9 @@ export function resolveAgentWorkspaceDir(
   // 2. 使用默认路径规则
   if (agentId === 'main' || agentId === cfg.defaultAgent) {
     // 默认 Agent 使用 ~/.openclaw/workspace
-    return path.join(os.homedir(), '.openclaw', 'workspace');
+    return path.join(getStateDir(), 'workspace');
   }
   
   // 其他 Agent 使用 ~/.openclaw/workspace-{agentId}
-  return path.join(os.homedir(), '.openclaw', `workspace-${agentId}`);
+  return path.join(getStateDir(), `workspace-${agentId}`);
 }
