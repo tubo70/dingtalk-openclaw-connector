@@ -335,7 +335,10 @@ function installPlugin() {
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, BACKOFF[attempt] * 1000);
     }
     try {
-      execFileSync('openclaw', ['plugins', 'install', spec], { stdio: 'inherit' });
+      execFileSync('openclaw', ['plugins', 'install', spec], {
+        stdio: 'inherit',
+        env: { ...process.env, OPENCLAW_STATE_DIR: getStateDir() },
+      });
       // Always restore channels & plugins.entries from pre-install backup.
       // Both our cleaning logic AND `openclaw plugins install` can strip or simplify
       // these entries (e.g. dropping accounts sub-object). Backup takes precedence.
